@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electric Power and Machines Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6C5CE7;
+            --primary-hover: #5A4FCF;
+            --success: #00CEC9;
+            --danger: #FF7675;
+            --dark: #2D3436;
+            --light: #F9F9F9;
+            --gray: #DFE6E9;
+            --text: #2D3436;
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin: 0 auto;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--gray);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray);
+        }
+
+        .title {
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-board {
+            font-size: 16px;
+            font-weight: 600;
+            background: var(--primary);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: #636E72;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--light);
+            padding: 5px 12px;
+            border-radius: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: var(--dark);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        .option.correct {
+            background: rgba(0, 206, 201, 0.1);
+            border-color: var(--success);
+            color: #00B894;
+        }
+
+        .option.incorrect {
+            background: rgba(255, 118, 117, 0.1);
+            border-color: var(--danger);
+            color: #D63031;
+        }
+
+        .option-icon {
+            margin-right: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--gray);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.correct .option-icon {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+            content: "✓";
+        }
+
+        .option.incorrect .option-icon {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .keyboard-hint {
+            font-size: 13px;
+            color: #B2BEC3;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .key-badge {
+            background: #DFE6E9;
+            color: #2D3436;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #B2BEC3;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .summary {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .summary-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .summary h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .summary .final-score {
+            font-size: 72px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+            text-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #636E72;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Setup Section */
+        .setup-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .setup-card {
+            background: var(--light);
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .setup-card:hover {
+            border-color: var(--primary);
+        }
+
+        .setup-card.active {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        .setup-card h3 {
+            margin: 0 0 10px 0;
+            color: var(--dark);
+        }
+
+        .setup-card p {
+            margin: 0;
+            color: #636E72;
+            font-size: 14px;
+        }
+
+        .setup-inputs {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .setup-inputs input {
+            padding: 10px;
+            border: 1px solid var(--gray);
+            border-radius: 8px;
+            font-family: inherit;
+            width: 100px;
+            font-size: 16px;
+        }
+
+        .setup-inputs input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Review Section */
+        .review-section {
+            text-align: left;
+            margin-top: 40px;
+            border-top: 2px solid var(--gray);
+            padding-top: 30px;
+        }
+
+        .review-item {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--danger);
+        }
+
+        .review-q {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .review-ans {
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .review-ans.wrong {
+            color: #D63031;
+        }
+
+        .review-ans.right {
+            color: #00B894;
+            font-weight: 600;
+        }
+
+        /* Animation */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .animate-slide {
+            animation: slideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            background: rgba(0, 206, 201, 0.15);
+            color: #00B894;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid var(--success);
+        }
+        .explanation.incorrect {
+            background: rgba(255, 118, 117, 0.15);
+            color: #D63031;
+            border-left-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz-app">
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- Setup Section -->
+        <div id="setup-section" class="setup-section">
+            <div class="header">
+                <h1 class="title">⚡ Power & Machines Quiz Setup</h1>
+            </div>
+            
+            <p style="color: #636E72; margin-bottom: 10px;">Choose how you want to take the quiz:</p>
+            
+            <div class="setup-card active" onclick="selectMode('all')" id="card-all">
+                <h3>📚 All Questions</h3>
+                <p>Take the full exam. All <span id="total-q-count">0</span> questions.</p>
+            </div>
+
+            <div class="setup-card" onclick="selectMode('range')" id="card-range">
+                <h3>🎯 Specific Range</h3>
+                <p>Choose questions by their original PDF number.</p>
+                <div class="setup-inputs" id="inputs-range" style="display: none;" onclick="event.stopPropagation()">
+                    <input type="number" id="range-start" placeholder="From (e.g. 1)" min="1">
+                    <input type="number" id="range-end" placeholder="To (e.g. 50)" min="1">
+                </div>
+            </div>
+
+            <div class="setup-card" onclick="selectMode('random')" id="card-random">
+                <h3>🎲 Random Practice</h3>
+                <p>Pick a random set of questions to test yourself.</p>
+                <div class="setup-inputs" id="inputs-random" style="display: none;" onclick="event.stopPropagation()">
+                    <input type="number" id="random-count" placeholder="Count (e.g. 20)" min="1">
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn" onclick="startQuiz()">Start Quiz ➔</button>
+            </div>
+        </div>
+        
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="hidden">
+            <div class="header">
+                <h1 class="title">⚡ Power & Machines</h1>
+                <div class="score-board">Score: <span id="score-display">0</span></div>
+            </div>
+
+            <div class="question-meta">
+                <div class="question-number" id="question-number">Question 1 / N</div>
+            </div>
+
+            <div class="question-text" id="question-text">Loading...</div>
+            
+            <div class="options" id="options-container"></div>
+            
+            <div class="explanation" id="explanation"></div>
+
+            <div class="controls">
+                <div class="keyboard-hint">
+                    Press <span class="key-badge">1</span>-<span class="key-badge">4</span> to select, <span class="key-badge">Enter</span> for next
+                </div>
+                <button class="btn" id="next-btn" disabled>Next Question ➔</button>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary hidden" id="summary-section">
+            <div class="summary-icon" id="summary-icon">🏆</div>
+            <h2 id="summary-title">Quiz Completed!</h2>
+            <div class="final-score" id="final-score-display">0/0</div>
+            <div class="feedback-text" id="feedback-message">Great job!</div>
+            <button class="btn" onclick="location.reload()">↻ Retake Quiz</button>
+
+            <!-- Review Errors -->
+            <div class="review-section hidden" id="review-section">
+                <h3 style="color: var(--dark); margin-bottom: 20px;">📋 Review Mistakes:</h3>
+                <div id="review-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const rawQuizData = [{"number": 1, "question": "What is the phase difference between the three voltages in a balanced three-phase system?", "choices": ["a) 60\u00b0", "b) 90\u00b0", "c) 120\u00b0", "d) 180\u00b0"], "answer": "c) 120\u00b0"}, {"number": 2, "question": "In a balanced three-phase system, what is the sum of the three-phase voltages at any instant?", "choices": ["a) Zero", "b) Equal to one phase voltage", "c) Equal to the line voltage", "d) Depends on the load"], "answer": "a) Zero"}, {"number": 3, "question": "What is the main advantage of a three-phase system over a single-phase system?", "choices": ["a) Requires less copper for the same power", "b) Produces constant power output", "c) More efficient power transmission", "d) All of the above"], "answer": "d) All of the above"}, {"number": 4, "question": "What is the phase sequence if VA lags VB by 120\u00b0 and VB lags VC by 120\u00b0?", "choices": ["a)  abc", "b)cab", "c) bca", "d) cba"], "answer": "d) cba"}, {"number": 5, "question": "In a balanced three-phase system, how is the line voltage related to the phase voltage in a star connection?", "choices": ["a) \ud835\udc49\ud835\udc3f = \ud835\udc49\ud835\udc5d\u210e", "b) \ud835\udc49\ud835\udc3f = \u221a3 \ud835\udc49\ud835\udc5d\u210e", "c) \ud835\udc49\ud835\udc3f= 3 \ud835\udc49\ud835\udc5d\u210e", "d) \ud835\udc49\ud835\udc3f= \ud835\udc49\ud835\udc5d\u210e/ \u221a3"], "answer": "b) \ud835\udc49\ud835\udc3f = \u221a3 \ud835\udc49\ud835\udc5d\u210e"}, {"number": 6, "question": "In a delta-connected system, how is the line current related to the phase current?", "choices": ["a) \ud835\udc3c\ud835\udc3f= \ud835\udc3c\ud835\udc5d\u210e", "b) \ud835\udc3c\ud835\udc3f = \u221a3\ud835\udc3c\ud835\udc5d\u210e", "c) \ud835\udc3c\ud835\udc3f= 3 \ud835\udc3c\ud835\udc5d\u210e", "d) \ud835\udc3c\ud835\udc3f= \ud835\udc3c\ud835\udc5d\u210e/ \u221a3"], "answer": "b) \ud835\udc3c\ud835\udc3f = \u221a3\ud835\udc3c\ud835\udc5d\u210e"}, {"number": 7, "question": "What is the power factor of an ideal balanced three-phase system with purely resistive loads?", "choices": ["a) 0", "b) 0.5", "c) 1", "d) Cannot be determined"], "answer": "c) 1"}, {"number": 8, "question": "In a three-phase system, the total power (active power) in a balanced load is given by which formula?", "choices": ["a) P = 3 \ud835\udc49\ud835\udc5d\u210e\ud835\udc3c\ud835\udc5d\u210e sin\u03c6", "b) P = 3 \ud835\udc49\ud835\udc3f\ud835\udc3c\ud835\udc3fcos\u03c6", "c) P = \u221a3 \ud835\udc49\ud835\udc3f \ud835\udc3c\ud835\udc3fcos\u03c6", "d) P = \ud835\udc49\ud835\udc3f\ud835\udc3c\ud835\udc3fcos\u03c6"], "answer": "c) P = \u221a3 \ud835\udc49\ud835\udc3f \ud835\udc3c\ud835\udc3fcos\u03c6"}, {"number": 9, "question": "In a three-phase system, the total power (reactive power) in a balanced load is given by which formula?", "choices": ["a) Q = 3 \ud835\udc49\ud835\udc5d\u210e\ud835\udc3c\ud835\udc5d\u210e sin\u03c6", "b) Q = 3 \ud835\udc49\ud835\udc3f\ud835\udc3c\ud835\udc3fsin\u03c6", "c) Q = \u221a3 \ud835\udc49\ud835\udc3f \ud835\udc3c\ud835\udc3fcos\u03c6", "d) Q = \ud835\udc49\ud835\udc3f\ud835\udc3c\ud835\udc3fsin\u03c6"], "answer": "a) Q = 3 \ud835\udc49\ud835\udc5d\u210e\ud835\udc3c\ud835\udc5d\u210e sin\u03c6"}, {"number": 10, "question": "Which type of connection does not require a neutral wire?", "choices": ["a) Star connection", "b) Delta connection", "c) Both star and delta connections", "d) None of the above"], "answer": "b) Delta connection"}, {"number": 11, "question": "In a three-phase power system, what is the ratio of line voltage to phase voltage in a delta connection?", "choices": ["a) 1", "b) \u221a3", "c) 3", "d) 1/\u221a3"], "answer": "a) 1"}, {"number": 12, "question": "In a three-phase power system, what is the ratio of line voltage to phase voltage in a star connection?", "choices": ["a) 1", "b) \u221a3", "c) 3", "d) 1/\u221a3"], "answer": "b) \u221a3"}, {"number": 13, "question": "If the power supplied by one phase in a balanced three-phase system is 2 kW, what is the total power supplied?", "choices": ["a) 2 kW", "b) 4 kW", "c) 6 kW", "d) 8 kW"], "answer": "c) 6 kW"}, {"number": 14, "question": "What happens to the neutral current in a balanced three-phase system?", "choices": ["a) It carries full-phase current", "b) It carries twice the phase current", "c) It carries triple the phase currents", "d) It carries zero current"], "answer": "d) It carries zero current"}, {"number": 15, "question": "What happens to the neutral current in an unbalanced three-phase system?", "choices": ["a) It carries full-phase current", "b) It carries twice the phase current", "c) It carries the sum of the three phase currents", "d) It carries zero current"], "answer": "c) It carries the sum of the three phase currents"}, {"number": 16, "question": "In a balanced three-phase system, the phase voltages are:", "choices": ["a) Equal in magnitude but 120\u00b0 out of phase", "b) Equal in magnitude but 90\u00b0 out of phase", "c) Different in magnitude but 120\u00b0 out of phase", "d) Equal in magnitude but 60\u00b0 out of phase"], "answer": "a) Equal in magnitude but 120\u00b0 out of phase"}, {"number": 17, "question": "Which instrument is commonly used to measure three-phase power?", "choices": ["a) Wattmeter", "b) Multimeter", "c) Clamp meter", "d) Megger"], "answer": "a) Wattmeter"}, {"number": 18, "question": "If a three-phase motor is rotating in the wrong direction, how can its rotation be reversed?", "choices": ["a) Reduce the supply voltage", "b) Swap any two phase connections", "c) Connect the motor in delta instead of star", "d) Increase the frequency of supply Power system and generating stations"], "answer": "b) Swap any two phase connections"}, {"number": 19, "question": "Electric power system consists of \u2026\u2026\u2026\u2026. (with order)", "choices": ["a) Generation, Transmission, Distribution.", "b) Generation, Distribution, Transmission.", "c) Transmission, Generation, Distribution.", "d) Transmission, Distribution, Generation."], "answer": "a) Generation, Transmission, Distribution."}, {"number": 20, "question": "The alternator converts mechanical energy into \u2026.\u2026\u2026. energy.", "choices": ["a) mechanical", "b) magnetic", "c) electrical", "d) primary"], "answer": "c) electrical"}, {"number": 21, "question": "The prime mover converts \u2026\u2026\u2026... energy into mechanical energy.", "choices": ["a) mechanical", "b) magnetic", "c) electrical", "d) primary"], "answer": "d) primary"}, {"number": 22, "question": "Step up transformer is required to \u2026\u2026\u2026...", "choices": ["a) Increase voltage, increase current", "b) Increase voltage, decrease current", "c) Decrease voltage, increase current", "d) Decrease voltage, decrease current"], "answer": "b) Increase voltage, decrease current"}, {"number": 23, "question": "Step down transformer is required to \u2026\u2026\u2026...", "choices": ["a) Increase voltage, increase current", "b) Increase voltage, decrease current", "c) Decrease voltage, increase current", "d) Decrease voltage, decrease current"], "answer": "c) Decrease voltage, increase current"}, {"number": 24, "question": "Step up transformer is connected between \u2026\u2026\u2026... and \u2026\u2026\u2026\u2026.", "choices": ["a) Generation, transmission", "b) Generation, Distribution", "c) Transmission, Distribution", "d) Any of the above"], "answer": "a) Generation, transmission"}, {"number": 25, "question": "Step down transformer is connected between \u2026\u2026\u2026... and \u2026\u2026\u2026\u2026.", "choices": ["a) Generation, transmission", "b) Generation, Distribution", "c) Transmission, Distribution", "d) Any of the above"], "answer": "c) Transmission, Distribution"}, {"number": 26, "question": "Step up transformer is connected at the end of \u2026\u2026.. phase", "choices": ["a) Generation", "b) Transmission", "c) Distribution", "d) Load"], "answer": "a) Generation"}, {"number": 27, "question": "Step down transformer is connected at the end of \u2026\u2026... phase", "choices": ["a) Generation", "b) Transmission", "c) Distribution", "d) Load"], "answer": "b) Transmission"}, {"number": 28, "question": "What is the major difference between a traditional and a future power system?", "choices": ["a) Traditional systems use more renewable energy", "b)  Future power systems incorporate distributed generation and bidirectional power flow", "c) Traditional power systems have no power losses", "d) Future power systems do not require transmission lines"], "answer": "b)  Future power systems incorporate distributed generation and bidirectional power flow"}, {"number": 29, "question": "Which of the following is a major disadvantage of nuclear power stations?", "choices": ["a) Low capital cost", "b) Easy disposal of radioactive waste", "c) High maintenance charges", "d) (D) Low technical know-how required"], "answer": "c) High maintenance charges"}, {"number": 30, "question": "In a steam power station, steam is expanded in \u2026\u2026\u2026...", "choices": ["a) the boiler", "b) the generator", "c) the prime mover", "d) the condenser"], "answer": "c) the prime mover"}, {"number": 31, "question": "In a steam power station, steam is condensed in \u2026\u2026\u2026...", "choices": ["a) the boiler", "b) the generator", "c) the prime mover", "d) the condenser"], "answer": "d) the condenser"}, {"number": 32, "question": "In a steam power station, steam is produced in \u2026\u2026\u2026...", "choices": ["a) the boiler", "b) the generator", "c) the prime mover", "d) the condenser"], "answer": "a) the boiler"}, {"number": 33, "question": "In a steam power station, water is produced in \u2026\u2026\u2026...", "choices": ["a) the boiler", "b) the generator", "c) the prime mover", "d) the condenser"], "answer": "d) the condenser"}, {"number": 34, "question": "\u2026\u2026\u2026\u2026.. power plant requires less space per MW generated as compared to any other power station.", "choices": ["a) Steam", "b) Nuclear", "c) Gas", "d) Hydroelectric"], "answer": "b) Nuclear"}, {"number": 35, "question": "The cheapest power station in operation and maintenance is \u2026\u2026\u2026\u2026... power plant", "choices": ["a) Steam", "b) Nuclear", "c) Gas", "d) Hydroelectric"], "answer": "a) Steam"}, {"number": 36, "question": "The fastest power plant in starting is \u2026\u2026\u2026\u2026.", "choices": ["a) Steam", "b) Nuclear", "c) Gas", "d) Hydroelectric"], "answer": "d) Hydroelectric"}, {"number": 37, "question": "\u2026\u2026\u2026.. power plant requires starting motor to start the unit", "choices": ["a) Steam", "b) Nuclear", "c) Gas", "d) Hydroelectric"], "answer": "c) Gas"}, {"number": 38, "question": "Nuclear power stations are generally located \u2026.", "choices": ["a) in hilly areas", "b) next to rivers", "c) in remote areas", "d) near the load centers"], "answer": "d) near the load centers"}, {"number": 39, "question": "Steam power stations are generally located \u2026.", "choices": ["a) in hilly areas", "b) next to rivers", "c) in remote areas", "d) near the load centers"], "answer": "b) next to rivers"}, {"number": 40, "question": "Hydroelectric power stations are generally located \u2026.", "choices": ["a) in hilly areas", "b) in remote areas", "c) near the load centers", "d) none"], "answer": "a) in hilly areas"}, {"number": 41, "question": "The generated power of hydroelectric power stations is proportional to \u2026.", "choices": ["a) water discharge rate", "b) water operating head", "c) Both a and b", "d) none"], "answer": "c) Both a and b"}, {"number": 42, "question": "In a gas turbine power plant, \u2026. is used as the working fluid to rotate the turbine.", "choices": ["a) air", "b) steam", "c) diesel", "d) water"], "answer": "a) air"}, {"number": 43, "question": "One of the major disadvantages of wind power is:", "choices": ["a) High carbon dioxide emissions", "b) Non-renewability of wind energy", "c) Noise pollution and visual impact", "d) High fuel costs\u2026\u2026\u2026\u2026.."], "answer": "c) Noise pollution and visual impact"}, {"number": 44, "question": "power station requires high cost of transmission lines as the plant is usually located in areas quite away from the consumers", "choices": ["a) Steam", "b) Gas", "c) Diesel", "d) Hydro-electric"], "answer": "d) Hydro-electric"}, {"number": 45, "question": "Capital cost per MWh is highest in the case of \u2026\u2026\u2026... power plants", "choices": ["a) hydroelectric", "b) nuclear", "c) diesel", "d) steam"], "answer": "b) nuclear"}, {"number": 46, "question": "In a nuclear power station Uranium is subjected to nuclear fission in \u2026\u2026\u2026\u2026", "choices": ["a) the boiler", "b) the steam turbine", "c) the prime mover", "d) the reactor"], "answer": "d) the reactor"}, {"number": 47, "question": "In a gas turbine power plant, the heat is added to the air in the \u2026.", "choices": ["a) compressor", "b) combustion chamber", "c) gas turbine", "d) boiler"], "answer": "b) combustion chamber"}, {"number": 48, "question": "Which of the following plants is expected to have the longest expected life?", "choices": ["a) Steam", "b) Hydro-electric", "c) Diesel", "d) All have equal lives."], "answer": "b) Hydro-electric"}, {"number": 49, "question": "What is the main disadvantage of gas turbine power plants?", "choices": ["a)  High initial cost", "b) High maintenance cost", "c) Low efficiency", "d) Requires large space"], "answer": "c) Low efficiency"}, {"number": 50, "question": "One of the major disadvantages of wind power is:", "choices": ["a) Noise pollution and visual impact", "b)  Non-renewability of wind energy", "c) High carbon dioxide emissions", "d) High fuel costs"], "answer": "a) Noise pollution and visual impact"}, {"number": 51, "question": "What is the main advantage of water tube boilers over fire tube boilers?", "choices": ["a) They are larger in size", "b) They require more space", "c) They have a higher working pressure", "d) They are more prone to explosion"], "answer": "c) They have a higher working pressure"}, {"number": 52, "question": "What is the main advantage of Photovoltaic systems in terms of location?", "choices": ["a) Can be installed near the load", "b) Can be installed far from the load", "c) Requires large space", "d) Requires specific weather conditions"], "answer": "a) Can be installed near the load"}, {"number": 53, "question": "In a gas power plant, the compressor, gas turbine, and alternator are mounted on the same shaft.", "choices": ["a) true", "b) false"], "answer": "a) true"}, {"number": 54, "question": "Nuclear power plants are not well suited for varying loads.", "choices": ["a) true", "b) false"], "answer": "a) true"}, {"number": 55, "question": "Hydroelectric power station uses coal as fuel.", "choices": ["a) true", "b) false"], "answer": "b) false"}, {"number": 56, "question": "The boiler of the steam power station is kept in operation even when supplying no load.", "choices": ["a) true", "b) false"], "answer": "a) true"}, {"number": 57, "question": "Once the gas power plant starts the compressor must be operated from some external source.", "choices": ["a) true", "b) false"], "answer": "b) false"}, {"number": 58, "question": "The ratio of electrical energy output to the heat of combustion of fuel in steam power station is  \u2026\u2026.\u2026.", "choices": ["a) thermal efficiency          b) electrical efficiency", "c) overall efficiency           d) mechanical efficiency"], "answer": "c) overall efficiency           d) mechanical efficiency"}, {"number": 59, "question": "A steam power station has an overall efficiency of 20% and 1.2 kg of coal is burnt per kWh of electrical energy generated. Calculate the calorific value of fuel in kcal/kg.", "choices": ["a) 7167", "b) 3583", "c) 4300", "d) 8600"], "answer": "b) 3583"}, {"number": 60, "question": "What is the main function of an electrical substation in a power system?", "choices": ["a) To generate electricity", "b) To store electrical energy", "c) To step up or step down voltage levels and distribute electricity", "d)  To eliminate electrical resistance in transmission lines Transmission system design"], "answer": "c) To step up or step down voltage levels and distribute electricity"}, {"number": 61, "question": "What is the typical voltage range for transmission systems?", "choices": ["a) 10 kV to 1,100 kV", "b) 120 V to 10 kV", "c) 1 kV to 10 kV", "d) 500 kV to 1,100 kV"], "answer": "a) 10 kV to 1,100 kV"}, {"number": 62, "question": "\u2026\u2026\u2026\u2026\u2026\u2026\u2026. is the bulk movement of electrical energy from a generating site, such as a power plant, to an electrical substation and customers", "choices": ["a) Electric power generation", "b) Electric power transmission", "c) Electric power distribution", "d) None"], "answer": "b) Electric power transmission"}, {"number": 63, "question": "Which of the following is an advantage of high-voltage transmission?", "choices": ["a) Increased current and higher transmission losses", "b) Increased corona loss and radio interference", "c) Higher transmission costs and increased power losses", "d) Reduced conductor size and lower power losses"], "answer": "d) Reduced conductor size and lower power losses"}, {"number": 64, "question": "\u2026\u2026\u2026\u2026\u2026 carry electric power from the sending end station to the receiving end station in OHTL.", "choices": ["a) Conductors", "b) Supports", "c) Insulators", "d) None"], "answer": "a) Conductors"}, {"number": 65, "question": "\u2026\u2026\u2026\u2026\u2026 keep the conductors at a suitable level above the ground in OHTL.", "choices": ["a) Conductors", "b) Supports", "c) Insulators", "d) None"], "answer": "b) Supports"}, {"number": 66, "question": "\u2026\u2026\u2026\u2026\u2026 support and insulate the conductors from the ground in OHTL.", "choices": ["a) Conductors", "b) Supports", "c) Insulators", "d) None"], "answer": "c) Insulators"}, {"number": 67, "question": "The conductor material used for transmission and distribution of electric power should have \u2026\u2026\u2026\u2026.", "choices": ["a) high electrical conductivity", "b) high tensile strength", "c) low cost", "d) all of the above"], "answer": "d) all of the above"}, {"number": 68, "question": "Aluminum conductors as compared to copper conductors have \u2026\u2026..\u2026 conductivity", "choices": ["a) smaller", "b) higher", "c) equal", "d) none"], "answer": "a) smaller"}, {"number": 69, "question": "What is the primary advantage of using ACSR. conductors in overhead lines?", "choices": ["a) Increased tensile strength with lighter weight", "b) Higher electrical conductivity", "c) Lower cost", "d) Greater mechanical strength"], "answer": "a) Increased tensile strength with lighter weight"}, {"number": 70, "question": "Why are reinforced concrete poles used in some transmission systems?", "choices": ["a) They are cheaper than wooden poles.", "b) They have greater mechanical strength and longer life.", "c)  They are easier to transport.", "d)  They eliminate the need for insulators."], "answer": "b) They have greater mechanical strength and longer life."}, {"number": 71, "question": "Line supports should be \u2026\u2026\u2026\u2026", "choices": ["a) High mechanical strength", "b) high in weight", "c) high in cost", "d) All of the above"], "answer": "a) High mechanical strength"}, {"number": 72, "question": "What is the main characteristic of future power systems in terms of power flow?", "choices": ["a) Unidirectional power flow", "b) Centralized generation", "c) Power flows in both directions", "d) Increased transmission line efficiency"], "answer": "c) Power flows in both directions"}, {"number": 73, "question": "In practice, \u2026\u2026\u2026... are used for distribution purposes at low voltages up to 11 kV.", "choices": ["a) steel poles", "b) reinforced concrete poles", "c) both (a), (b)", "d) steel towers"], "answer": "c) both (a), (b)"}, {"number": 74, "question": "For long distance transmission at high voltages ( > 11 kV), \u2026\u2026\u2026. are invariably employed in OHTL.", "choices": ["a) steel poles", "b) reinforced concrete poles", "c) both (a), (b)", "d) steel towers"], "answer": "d) steel towers"}, {"number": 75, "question": "The insulator material in OHTL, \u2026\u2026\u2026\u2026\u2026", "choices": ["a) should have very high dielectric strength", "b) should not be porous", "c) must be mechanically strong", "d) all of the above"], "answer": "d) all of the above"}, {"number": 76, "question": "Which of the following is a key advantage of suspension-type insulators over pin- type insulators?", "choices": ["a) Lower cost for short transmission lines", "b) Easier maintenance", "c) Can be used for higher voltage levels", "d) Less mechanical strength"], "answer": "c) Can be used for higher voltage levels"}, {"number": 77, "question": "In hilly areas or when crossing rivers, how is the sag in transmission lines affected?", "choices": ["a) It remains constant regardless of terrain", "b) It is greater on the lower support side", "c) It is always symmetrical", "d) The sag is the same on both sides of the support"], "answer": "b) It is greater on the lower support side"}, {"number": 78, "question": "What is the primary reason for using multiple disc insulators in a suspension-type insulator system?", "choices": ["a) To increase the mechanical strength", "b) To allow flexibility in line design", "c) To withstand higher voltages", "d) To reduce the weight of the transmission line"], "answer": "c) To withstand higher voltages"}, {"number": 79, "question": "Pin-type insulators are generally used in transmission lines of voltage levels up to:", "choices": ["a) 11 kV", "b) 33 kV", "c) 66 kV", "d) 132 kV"], "answer": "b) 33 kV"}, {"number": 80, "question": "Which of the following is a disadvantage of high-voltage transmission?", "choices": ["a) It requires lower insulation costs.", "b) It leads to increased radio interference.", "c) It simplifies the design of transmission lines.", "d) It reduces energy losses in the system."], "answer": "b) It leads to increased radio interference."}, {"number": 81, "question": "What is the primary reason for using suspension-type insulators in high-voltage transmission lines?", "choices": ["a) They are cheaper than pin-type insulators.", "b) They can handle higher mechanical loads and voltages.", "c)  They eliminate sag entirely.", "d)  They provide better insulation against moisture."], "answer": "b) They can handle higher mechanical loads and voltages."}, {"number": 82, "question": "What is the relationship between sag and tension in overhead conductors?", "choices": ["a) Low sag corresponds to low tension.", "b) Sag and tension are independent of each other.", "c) Low sag corresponds to high tension.", "d) High sag corresponds to high tension Transmission system performance"], "answer": "c) Low sag corresponds to high tension."}, {"number": 77, "question": "What is the Ferranti Effect in transmission lines?", "choices": ["a) The phenomenon where the line current increases with distance.", "b) The occurrence of a voltage drop at the receiving end due to high load.", "c) The phenomenon where the receiving end voltage becomes higher than the sending end voltage in lightly loaded or open-circuited long transmission lines.", "d) The effect of increased resistance in underground cables."], "answer": "c) The phenomenon where the receiving end voltage becomes higher than the sending end voltage in lightly loaded or open-circuited long transmission lines."}, {"number": 78, "question": "How can the Ferranti effect in transmission lines be mitigated?", "choices": ["a) By increasing the line's resistance.", "b) By using shunt reactors and series capacitors.", "c)  By reducing the line's inductance.", "d)  By ignoring shunt capacitance."], "answer": "b) By using shunt reactors and series capacitors."}, {"number": 79, "question": "Which condition most likely enhances the Ferranti Effect?", "choices": ["a) Heavily loaded lines", "b) Short transmission lines", "c) Lightly loaded or no-load conditions", "d) High resistance cables"], "answer": "c) Lightly loaded or no-load conditions"}, {"number": 80, "question": "What is the role of shunt reactors in mitigating the Ferranti effect?", "choices": ["a) To increase the line's capacitance.", "b) To absorb excess reactive power.", "c) To reduce the line's resistance.", "d) To enhance the inductive reactance."], "answer": "b) To absorb excess reactive power."}, {"number": 81, "question": "Which transmission line parameter primarily contributes to the occurrence of the Ferranti Effect?", "choices": ["a) Series resistance (R)", "b) Series inductance (L)", "c) Shunt conductance (G)", "d) Shunt capacitance (C)"], "answer": "d) Shunt capacitance (C)"}, {"number": 82, "question": "Which of the following methods is commonly used to mitigate the Ferranti Effect in transmission lines?", "choices": ["a) Increasing the line load", "b) Installing shunt reactors at the receiving end", "c) Reducing the line length", "d) Adding shunt capacitors"], "answer": "b) Installing shunt reactors at the receiving end"}, {"number": 83, "question": "What is a key advantage of toughened glass insulators over porcelain insulators?", "choices": ["a) Lower cost", "b) Higher dielectric strength", "c) Greater mechanical strength", "d) Less affected by air pollutants."], "answer": "b) Higher dielectric strength"}, {"number": 84, "question": "The voltage regulation of a transmission line is defined as:", "choices": ["a) The ratio of receiving end voltage to sending end voltage", "b) The percentage change in voltage from no-load to full-load conditions", "c) The difference between sending and receiving end currents", "d) The ratio of line resistance to line reactance"], "answer": "b) The percentage change in voltage from no-load to full-load conditions"}, {"number": 85, "question": "Using the two-port network to represent the transmission line, the ABCD parameters depend on \u2026\u2026\u2026\u2026\u2026", "choices": ["a) Sending end voltage and current", "b) Receiving end voltage and current", "c) Both (a) and (b)", "d) None of them"], "answer": "d) None of them"}, {"number": 86, "question": "The ABCD parameters of the two-port network of TL depend on \u2026\u2026\u2026\u2026", "choices": ["a) Source", "b) Load", "c) TL constants (R,L,C,G)", "d) All of the above"], "answer": "c) TL constants (R,L,C,G)"}, {"number": 87, "question": "Regarding the ABCD parameters of the two-port network of TL, A,D has a unit of \u2026\u2026\u2026..", "choices": ["a) Ohms", "b) Siemens", "c) Volts", "d) Dimensionless"], "answer": "d) Dimensionless"}, {"number": 88, "question": "Regarding the ABCD parameters of the two-port network of TL, B has a unit of \u2026\u2026\u2026...", "choices": ["a) Ohms", "b) Siemens", "c) Volts", "d) dimensionless"], "answer": "a) Ohms"}, {"number": 89, "question": "Regarding the ABCD parameters of the two-port network of TL, C has a unit of \u2026\u2026\u2026...", "choices": ["a) Ohms", "b) Siemens", "c) Volts", "d) dimensionless"], "answer": "b) Siemens"}, {"number": 90, "question": "The ABCD parameters of the two-port network of TL satisfy the following \u2026\u2026\u2026..", "choices": ["a) AB-CD=1", "b) AD-BC=1", "c) AB-CD=0", "d) AD-BC=0"], "answer": "b) AD-BC=1"}, {"number": 91, "question": "A transmission line with 40 km length can be considered as \u2026\u2026\u2026. transmission line.", "choices": ["a) Short", "b) Medium", "c) Long", "d) None"], "answer": "a) Short"}, {"number": 92, "question": "A transmission line with 150 km length can be considered as \u2026\u2026\u2026. transmission line.", "choices": ["a) Short", "b) Medium", "c) Long", "d) None"], "answer": "b) Medium"}, {"number": 93, "question": "A transmission line with 400 km length can be considered as \u2026\u2026\u2026. transmission line.", "choices": ["a) Short", "b) Medium", "c) Long", "d) None"], "answer": "c) Long"}, {"number": 94, "question": "In short transmission line representation, \u2026\u2026\u2026\u2026 can be ignored without much error.", "choices": ["a) Resistance", "b) Inductance", "c) Capacitance", "d) None"], "answer": "c) Capacitance"}, {"number": 95, "question": "In medium transmission line representation, \u2026\u2026\u2026\u2026 can be ignored without much error.", "choices": ["a) Resistance", "b) Inductance", "c) Capacitance", "d) None"], "answer": "d) None"}, {"number": 96, "question": "In long transmission line representation, \u2026\u2026\u2026\u2026 can be ignored without much error.", "choices": ["a) Resistance", "b) Inductance", "c) Capacitance", "d) None"], "answer": "d) None"}, {"number": 97, "question": "The impact of increasing the transmission line voltage is:", "choices": ["a) Increased power losses due to higher current flow", "b) Reduced line current and lower power losses", "c)  A direct increase in the power angle", "d)  A decrease in the system frequency"], "answer": "b) Reduced line current and lower power losses"}, {"number": 98, "question": "Which of the following is correct regarding modeling of short length transmission line?", "choices": ["a) It's modeled as a simple series circuit", "b) Modelling is done using lumped shunt admittance along with the lumped series impedance", "c) The parameters must be taken as distributed uniformly along the length of the line", "d) None"], "answer": "a) It's modeled as a simple series circuit"}, {"number": 99, "question": "Which of the following is correct regarding modeling of medium length transmission line?", "choices": ["a) It's modeled as a simple series circuit", "b) Modelling is done using lumped shunt admittance along with the lumped series impedance", "c) The parameters must be taken as distributed uniformly along the length of the line", "d) None"], "answer": "b) Modelling is done using lumped shunt admittance along with the lumped series impedance"}, {"number": 100, "question": "Which of the following is correct regarding modeling of long length transmission line?", "choices": ["a) It's modeled as a simple series circuit", "b) Modelling is done using lumped shunt admittance along with the lumped series impedance", "c) The parameters must be taken as distributed uniformly along the length of the line", "d) None"], "answer": "c) The parameters must be taken as distributed uniformly along the length of the line"}, {"number": 101, "question": "What is the primary purpose of voltage regulation in a transmission line?", "choices": ["a) To measure the mechanical strength of the line", "b) To determine the percentage change in voltage at the receiving end", "c) To calculate the cost of the transmission line", "d) To measure the length of the transmission line Variable load on power station"], "answer": "b) To determine the percentage change in voltage at the receiving end"}, {"number": 102, "question": "Operating a single alternator under light load leads to:", "choices": ["a) Higher efficiency", "b) Poor efficiency", "c) Zero fuel consumption", "d) Lower initial investment cost"], "answer": "b) Poor efficiency"}, {"number": 103, "question": "A load curve is a plot of \u2026.", "choices": ["a) Load versus cost of power", "b) Load versus time", "c) Load versus current.", "d) Load versus voltage."], "answer": "b) Load versus time"}, {"number": 104, "question": "A system having a connected load of 100 kW, maximum demand of 80 kW, a minimum load of 20 kW, and average load of 40 kW, will have a load factor of \u2026.", "choices": ["a) 80%", "b) 60%", "c) 50%", "d) 40%"], "answer": "c) 50%"}, {"number": 105, "question": "The load of a consumer is generally measured in terms of \u2026.", "choices": ["a) Volts", "b) Amperes", "c) Ampere hour", "d) kW"], "answer": "d) kW"}, {"number": 106, "question": "The highest point on the load curve represents the \u2026\u2026\u2026.", "choices": ["a) Average demand", "b) Max demand", "c) Min demand", "d) Plant capacity"], "answer": "b) Max demand"}, {"number": 107, "question": "Connected load is \u2026\u2026..", "choices": ["a) The rating in kW of the installed electrical load of all consumer", "b) The maximum load that a consumer puts on at any time", "c) Part of the load which always remains on at the consumer ends", "d) Average load of the consumer during a specified period."], "answer": "a) The rating in kW of the installed electrical load of all consumer"}, {"number": 108, "question": "Which factor is always greater than 1?", "choices": ["a) Load factor", "b) Demand factor", "c) Diversity factor", "d) Plant use factor"], "answer": "c) Diversity factor"}, {"number": 109, "question": "Plant capacity factor measures:", "choices": ["a) Reserve capacity available", "b) Ratio of actual to possible energy produced", "c) Average load over a period", "d) Installed capacity divided by peak demand"], "answer": "b) Ratio of actual to possible energy produced"}, {"number": 110, "question": "Demand factor equals:", "choices": ["a) Connected load \u00f7 maximum demand", "b) Maximum demand \u00f7 connected load", "c) Average load \u00f7 maximum demand", "d) Maximum demand \u00f7 average load"], "answer": "b) Maximum demand \u00f7 connected load"}, {"number": 111, "question": "Load factor is the ratio of:", "choices": ["a) Maximum demand to connected load", "b) Average load to maximum demand", "c) Sum of individual demands to maximum demand", "d) Energy produced to energy possible"], "answer": "b) Average load to maximum demand"}, {"number": 112, "question": "How does variable load affect the cost of energy production?", "choices": ["a) Reduces cost due to efficiency", "b) Has no effect on cost", "c) Increases cost due to inefficient operation and equipment needs", "d) Only affects maintenance cost"], "answer": "c) Increases cost due to inefficient operation and equipment needs"}, {"number": 113, "question": "Which of the following is correct regarding power stations?", "choices": ["a) diversity factor as well as demand factor are more than one", "b) diversity factor as well as the demand factor are less than one", "c) diversity factor is more than one and demand factor is less than one", "d) diversity factor is less than one and the demand factor is more than one."], "answer": "c) diversity factor is more than one and demand factor is less than one"}, {"number": 114, "question": "Which of the following is correct regarding power stations?", "choices": ["a) capacity factor as well as load factor are more than one", "b) capacity factor as well as load factor are less than one", "c) capacity factor is more than one and load factor is less than one", "d) capacity factor is less than one and load factor is more than one"], "answer": "b) capacity factor as well as load factor are less than one"}, {"number": 115, "question": "Load curve helps in deciding \u2026.", "choices": ["a) size of the generation units", "b) total installed capacity of the plant", "c)  operating schedule of the generation units", "d)  all the above"], "answer": "d)  all the above"}, {"number": 116, "question": "\u2026\u2026\u2026.. is generally used to determine the annual load factor.", "choices": ["a) Daily load curve", "b) Monthly load curve", "c) yearly load curve", "d) all of them"], "answer": "c) yearly load curve"}, {"number": 117, "question": "\u2026\u2026\u2026.. shows the variations of load on the power station during different hours of the day.", "choices": ["a) Daily load curve", "b) Monthly load curve", "c) yearly load curve", "d) all of them"], "answer": "a) Daily load curve"}, {"number": 118, "question": "The area under the daily load curve gives \u2026\u2026\u2026. of the day", "choices": ["a) average demand", "b) max demand", "c) units generated", "d) plant capacity"], "answer": "c) units generated"}, {"number": 119, "question": "The area under the daily load curve divided by number of hours gives \u2026. of the day", "choices": ["a) average demand", "b) max demand", "c) units generated", "d) plant capacity"], "answer": "a) average demand"}, {"number": 120, "question": "What is the significance of a diversity factor greater than 1?", "choices": ["a) Indicates energy loss", "b) Shows system inefficiency", "c)  Reflects non-coincidence of peak loads", "d)  Means all loads are used simultaneously"], "answer": "c)  Reflects non-coincidence of peak loads"}, {"number": 121, "question": "Why is some reserve capacity designed into a plant?", "choices": ["a) To reduce initial capital cost", "b) To meet future increases in demand", "c) To increase load factor", "d) To eliminate diversity factor"], "answer": "b) To meet future increases in demand"}, {"number": 122, "question": "What is the diversity factor?", "choices": ["a) Ratio of average load to maximum demand", "b) Ratio of individual maximum demands to total maximum demand", "c)  Ratio of connected load to actual load", "d)  Ratio of energy generated to energy consumed"], "answer": "b) Ratio of individual maximum demands to total maximum demand"}, {"number": 123, "question": "if a consumer has connections of five 100-watt lamps and a power point of 500 watts, when three lamps are switched off, then the connected load of the consumer is \u2026.", "choices": ["a) 700", "b) 800", "c) 900", "d) 1000"], "answer": "d) 1000"}, {"number": 124, "question": "The maximum demand on the power station is \u2026\u2026\u2026\u2026. the sum of the individual maximum demands of the consumers.", "choices": ["a) Higher than", "b) Lower than", "c) Equal to", "d) Either higher or lower"], "answer": "b) Lower than"}, {"number": 125, "question": "The connected load of the plant is generally \u2026\u2026\u2026.. the plant maximum demand.", "choices": ["a) higher than", "b) lower than", "c) either higher or lower", "d)  equal to"], "answer": "a) higher than"}, {"number": 126, "question": "A power station is designed as the plant's capacity is always \u2026\u2026\u2026 the maximum demand.", "choices": ["a) less than", "b) more than", "c) equal", "d) no relation"], "answer": "b) more than"}, {"number": 127, "question": "When the load elements of a load curve are arranged in the order of descending magnitudes, the curve thus obtained is called \u2026.", "choices": ["a) load duration curve", "b) load curve", "c) sorted load curve", "d) all the above."], "answer": "a) load duration curve"}, {"number": 128, "question": "The area under load duration curve is \u2026\u2026\u2026.. the area under load curve.", "choices": ["a) Higher than", "b) Lower than", "c) Equal to", "d) Either higher or lower"], "answer": "c) Equal to"}, {"number": 129, "question": "Lights, fans, refrigerators, heaters, televisions, and small motors for pumping water are \u2026\u2026\u2026.", "choices": ["a) Domestic load", "b) Commercial load", "c) Industrial load", "d) Municipal load"], "answer": "a) Domestic load"}, {"number": 130, "question": "The load factor of the domestic load is high. (near 1)", "choices": ["a) true", "b) false"], "answer": "b) false"}, {"number": 131, "question": "Industrial and commercial loads are generally not weather-dependent.", "choices": ["a) true", "b) false"], "answer": "b) false"}, {"number": 132, "question": "Traction load reaches a peak during \u2026.", "choices": ["a) morning hour.", "b) midnight", "c) evening", "d) afternoon Transformers"], "answer": "a) morning hour."}, {"number": 133, "question": "What is the main function of a transformer?", "choices": ["a) To convert AC to DC", "b)  To transfer electrical energy between two circuits with different frequencies", "c)  To transfer electrical energy between two circuits with the same frequency but different voltages", "d)  To generate electrical energy"], "answer": "c)  To transfer electrical energy between two circuits with the same frequency but different voltages"}, {"number": 134, "question": "Transformer principle of operation is mainly based on \u2026\u2026\u2026.", "choices": ["a) Fleming's left-hand rule", "b) Fleming's right-hand rule", "c) Faraday's law", "d) either a or b"], "answer": "c) Faraday's law"}, {"number": 135, "question": "Transformers can be used in \u2026\u2026\u2026", "choices": ["a) DC circuits", "b) AC circuits", "c) Both AC and DC circuits", "d) None of them"], "answer": "b) AC circuits"}, {"number": 136, "question": "In a transformer, which winding is connected to the load?", "choices": ["a)  Primary winding", "b) Secondary winding", "c)  Both windings", "d)  None of the above"], "answer": "b) Secondary winding"}, {"number": 137, "question": "In a transformer, which winding is connected to the supply?", "choices": ["a)  Primary winding", "b)  Secondary winding", "c)  Both windings", "d)  None of the above"], "answer": "a)  Primary winding"}, {"number": 138, "question": "A transformer with a voltage transformation ratio (k) of less than 1 is:", "choices": ["a)  Step-down transformer", "b)  Step-up transformer", "c)  Autotransformer", "d)  Isolation transformer"], "answer": "a)  Step-down transformer"}, {"number": 139, "question": "What does the \"turns ratio\" of a transformer determine?", "choices": ["a)  The efficiency of the transformer", "b)  The type of core material", "c)  The relationship between primary and secondary voltages", "d)  The current in the windings"], "answer": "c)  The relationship between primary and secondary voltages"}, {"number": 140, "question": "A step-up transformer causes a/an \u2026\u2026\u2026 of the transmitted power.", "choices": ["a)  increase", "b)  decrease", "c)  no change", "d)  either a or b"], "answer": "c)  no change"}, {"number": 141, "question": "A step-up transformer increases \u2026\u2026\u2026", "choices": ["a) voltage", "b)  current", "c)  Power", "d)  frequency"], "answer": "a) voltage"}, {"number": 142, "question": "A step-up transformer decreases \u2026\u2026\u2026", "choices": ["a)  voltage", "b)  current", "c)  Power", "d)  frequency"], "answer": "b)  current"}, {"number": 143, "question": "A step-down transformer decreases \u2026\u2026\u2026", "choices": ["a)  voltage", "b)  current", "c)  Power", "d)  frequency"], "answer": "a)  voltage"}, {"number": 144, "question": "A step-down transformer increases \u2026\u2026\u2026", "choices": ["a) voltage", "b)  current", "c)  Power", "d)  frequency"], "answer": "b)  current"}, {"number": 145, "question": "What is the primary cause of leakage reactance in a transformer?", "choices": ["a) Resistance of windings", "b) Flux that does not link both windings", "c) Core saturation", "d) High frequency supply"], "answer": "b) Flux that does not link both windings"}, {"number": 146, "question": "What happens if a transformer is supplied with DC voltage instead of AC?", "choices": ["a) The transformer will operate normally with no changes.", "b)  No secondary induced voltage appears and it will overheat due to excessive current drawn.", "c)  Secondary induced voltage appears normally but transformer will overheat due to excessive current drawn.", "d)  The transformer will become more efficient."], "answer": "b)  No secondary induced voltage appears and it will overheat due to excessive current drawn."}, {"number": 147, "question": "What is the e.m.f equation for the primary winding of a transformer?", "choices": ["a)  E1=4.44 f.N1.\u03d5", "b) E1=2\u03c0f.N1.\u03d5", "c) E1=V1+Ia.Ra", "d) E1=V2\u00d7N1.N2"], "answer": "a)  E1=4.44 f.N1.\u03d5"}, {"number": 148, "question": "What is the frequency of the voltage induced in the secondary winding?", "choices": ["a) Zero", "b) Half the supply frequency", "c) Same as the supply frequency", "d) Double the supply frequency"], "answer": "c) Same as the supply frequency"}, {"number": 149, "question": "In a step-down transformer:", "choices": ["a)  N1<N2", "b)  N1>N2", "c)  N1=N2", "d)  V1<V2"], "answer": "b)  N1>N2"}, {"number": 150, "question": "Which type of loss in transformers is associated with the alternating flux in the core?", "choices": ["a)  Copper loss", "b)  Iron loss", "c)  Leakage flux loss", "d)  Mechanical loss"], "answer": "b)  Iron loss"}, {"number": 151, "question": "\u2026\u2026\u2026  in a practical transformer produces the mutual flux.", "choices": ["a) load current", "b) Working component of the no load current", "c)  Magnetizing component of the no load current", "d) None of them"], "answer": "c)  Magnetizing component of the no load current"}, {"number": 152, "question": "What is voltage regulation in a transformer?", "choices": ["a) Difference between input and output power", "b) Ratio of copper loss to core loss", "c) Difference between no-load and full-load secondary voltage", "d)  Ratio of primary to secondary voltage"], "answer": "c) Difference between no-load and full-load secondary voltage"}, {"number": 153, "question": "In the exact equivalent circuit of the transformer, copper losses are modelled by \u2026\u2026\u2026.", "choices": ["a) Series resistances", "b) Series reactances", "c) Shunt resistance", "d) Shunt reactance"], "answer": "a) Series resistances"}, {"number": 154, "question": "In the exact equivalent circuit of the transformer, iron losses are modelled by \u2026\u2026\u2026.", "choices": ["a) Series resistances", "b) Series reactances", "c) Shunt resistance", "d) Shunt reactance"], "answer": "c) Shunt resistance"}, {"number": 155, "question": "In the exact equivalent circuit of the transformer, leakage flux is modelled by \u2026\u2026\u2026.", "choices": ["a) Series resistances", "b) Series reactances", "c) Shunt resistance", "d) Shunt reactance"], "answer": "b) Series reactances"}, {"number": 156, "question": "In the exact equivalent circuit of the transformer, magnetizing flux is modelled by \u2026\u2026\u2026.", "choices": ["a) Series resistances", "b) Series reactances", "c) Shunt resistance", "d) Shunt reactance"], "answer": "d) Shunt reactance"}, {"number": 157, "question": "What are the two components of the primary current when the transformer is loaded?", "choices": ["a) Load current and leakage current", "b) No-load current and reflected secondary current", "c) Core loss current and copper loss current", "d) Primary and secondary currents"], "answer": "b) No-load current and reflected secondary current"}, {"number": 158, "question": "The no-load primary current (\ud835\udc70\ud835\udc90) in a transformer is \u2026\u2026\u2026\u2026.", "choices": ["a) in phase with the applied voltage", "b)  leading the applied voltage by 90\u00b0", "c)  lagging the applied voltage by an angle less than 90\u00b0", "d)  none of them"], "answer": "c)  lagging the applied voltage by an angle less than 90\u00b0"}, {"number": 159, "question": "What is the primary purpose of laminating the core in a transformer?", "choices": ["a) To reduce magnetizing flux", "b) To minimize iron losses", "c)  To minimize copper losses", "d)  To reduce leakage flux"], "answer": "b) To minimize iron losses"}, {"number": 160, "question": "Regarding modelling of transformer circuit with the approximate equivalent circuit, \u2026\u2026\u2026. can be neglected.", "choices": ["a) series parameters", "b) shunt parameters", "c) both of them", "d) none of them"], "answer": "b) shunt parameters"}, {"number": 161, "question": "Which of the following is true for an ideal transformer?", "choices": ["a)  Core losses are maximum", "b)  Efficiency is 100%", "c)  Copper losses are significant", "d)  Leakage flux is present"], "answer": "b)  Efficiency is 100%"}, {"number": 162, "question": "If a transformer has a turns ratio of 4:1, what type of transformer is it?", "choices": ["a)  Step-up transformer", "b)  Step-down transformer", "c)  Isolation transformer", "d)  Autotransformer"], "answer": "b)  Step-down transformer"}, {"number": 163, "question": "What causes copper losses in a transformer?", "choices": ["a)  Magnetizing flux in the core", "b)  Resistance of the windings", "c)  Leakage reactance of the windings", "d)  All of the above"], "answer": "b)  Resistance of the windings"}, {"number": 164, "question": "In a practical transformer, leakage reactance is caused by:", "choices": ["a) Iron core losses", "b)  Some flux linking only one of the windings", "c)  Equal turns in the primary and secondary", "d)  High resistance in windings"], "answer": "b)  Some flux linking only one of the windings"}, {"number": 165, "question": "What determines the polarity of the voltage induced in the secondary winding of a transformer?", "choices": ["a) The direction of current flow in the primary winding", "b)  The type of core material used", "c)  The phase angle between the primary and secondary windings", "d)  The direction of the mutual flux"], "answer": "d)  The direction of the mutual flux"}, {"number": 166, "question": "The efficiency of a transformer is maximum when the copper losses \u2026\u2026. the iron losses.", "choices": ["a)  less than", "b)  more than", "c)  Equal", "d) can't be determined DC-Motors"], "answer": "c)  Equal"}, {"number": 167, "question": "What is the primary function of a DC motor?", "choices": ["a) Convert electrical energy into thermal energy", "b)  Convert electrical energy into mechanical energy", "c)  Convert mechanical energy into electrical energy", "d)  Store electrical energy in the armature"], "answer": "b)  Convert electrical energy into mechanical energy"}, {"number": 168, "question": "What is the main material used for windings in DC motors?", "choices": ["a) Aluminium", "b)  Steel", "c)  Copper", "d)  Nickel"], "answer": "c)  Copper"}, {"number": 169, "question": "Which of the following components is stationary in a DC motor?", "choices": ["a)  Armature", "b)  Rotor", "c)  Stator", "d)  Commutator"], "answer": "c)  Stator"}, {"number": 170, "question": "What does the yoke of a DC motor primarily provide?", "choices": ["a)  Mechanical support and magnetic path", "b)  Current path", "c)  Torque to the armature", "d)  Cooling for the motor"], "answer": "a)  Mechanical support and magnetic path"}, {"number": 171, "question": "What is the purpose of the commutator in a DC motor?", "choices": ["a)  To create a magnetic field", "b)  To reverse the current direction in the armature winding", "c)  To store electrical energy", "d)  To increase the rotational speed"], "answer": "b)  To reverse the current direction in the armature winding"}, {"number": 172, "question": "In a separate-excited DC motor, how is the field winding connected?", "choices": ["a)  Independently from the armature winding", "b)  In parallel with the armature winding", "c)  In series with the armature winding", "d)  None of the above"], "answer": "a)  Independently from the armature winding"}, {"number": 173, "question": "What type of DC motor is commonly used in small applications such as toys?", "choices": ["a)  Separately excited DC motors", "b)  Series-excited DC motors", "c)  Shunt-excited DC motors", "d)  Permanent magnet DC motors"], "answer": "d)  Permanent magnet DC motors"}, {"number": 174, "question": "In a DC series motor, what is the flux (\u03c6) proportional to?", "choices": ["a)  The armature current (Ia)", "b)  The field voltage (Vf)", "c)  The speed of rotation (\u03c9)", "d)  The load torque (TL)"], "answer": "a)  The armature current (Ia)"}, {"number": 175, "question": "What happens to the torque (Te) in a DC motor as the mechanical load (TL) on the rotor shaft increases?", "choices": ["a) It decreases", "b)  It remains constant", "c)  It increases", "d)  It becomes zero"], "answer": "c)  It increases"}, {"number": 176, "question": "Why are DC series motors not used for applications where the load can be completely removed?", "choices": ["a)  Because they are inefficient", "b)  Because their speed can become dangerously high", "c)  Because they cannot produce sufficient torque", "d)  Because they require constant maintenance"], "answer": "b)  Because their speed can become dangerously high"}, {"number": 177, "question": "Which of the following is a characteristic of a shunt DC motor?", "choices": ["a)  Torque is proportional to the square of the armature current", "b)  Speed decreases significantly with an increase in load", "c) It has a nearly constant speed", "d) Torque decreases as speed increases"], "answer": "c) It has a nearly constant speed"}, {"number": 178, "question": "What happens to the speed of a DC shunt motor when the field flux (\u03d5) is reduced?", "choices": ["a)  Speed increases", "b)  Speed decreases", "c)  Speed remains constant", "d)  Motor stops"], "answer": "a)  Speed increases"}, {"number": 179, "question": "What happens to the torque-speed characteristic of a DC series motor as speed approaches zero?", "choices": ["a) Torque approaches infinity", "b)  Torque becomes zero", "c)  Torque remains constant", "d)  Torque decreases linearly"], "answer": "a) Torque approaches infinity"}, {"number": 180, "question": "In which type of DC motor are the armature and field windings connected in parallel?", "choices": ["a)  DC series motor", "b)  DC shunt motor", "c)  Separately excited motor", "d)  Permanent magnet motor"], "answer": "b)  DC shunt motor"}, {"number": 181, "question": "The main function of a commutator in a DC machine is to:", "choices": ["a) Reduce armature reaction", "b) Provide insulation to the winding", "c) Convert AC to DC", "d) Convert DC to AC"], "answer": "c) Convert AC to DC"}, {"number": 182, "question": "In DC machine construction, the stator carries \u2026\u2026\u2026\u2026\u2026..", "choices": ["a) armature winding", "b) field winding", "c) either a or b", "d) no winding"], "answer": "b) field winding"}, {"number": 183, "question": "In DC machine construction, the rotor carries \u2026\u2026\u2026\u2026\u2026..", "choices": ["a) armature winding", "b) field winding", "c) either a or b", "d) no winding"], "answer": "a) armature winding"}, {"number": 184, "question": "The EMF generated in a DC generator is directly proportional to:", "choices": ["a) Load current", "b)  Speed of the armature and magnetic flux", "c)  Armature resistance", "d)  Commutator segments"], "answer": "b)  Speed of the armature and magnetic flux"}, {"number": 185, "question": "Which of the following losses is not present in the core of a DC machine?", "choices": ["a)  Hysteresis loss", "b)  Eddy current loss", "c)  Copper loss", "d)  None of the above"], "answer": "c)  Copper loss"}, {"number": 186, "question": "The efficiency of a DC machine is maximum when:", "choices": ["a) Mechanical losses are zero", "b)  Iron losses are zero", "c)  Variable losses = constant losses", "d)  Armature current is zero"], "answer": "c)  Variable losses = constant losses"}, {"number": 187, "question": "Why are DC series motors never started without load?", "choices": ["a) They cannot start without load", "b) Speed becomes uncontrollable at no-load", "c) Torque is too low", "d) They draw excessive field current"], "answer": "b) Speed becomes uncontrollable at no-load"}, {"number": 188, "question": "In a DC series motor, the flux is", "choices": ["a) Constant", "b) Proportional to voltage", "c) Inversely proportional to load", "d) Proportional to armature current"], "answer": "d) Proportional to armature current"}, {"number": 189, "question": "In a series DC motor, the field winding is connected:", "choices": ["a)  Parallel to the armature", "b)  In series with the armature", "c)  Across the supply", "d)  None of the above"], "answer": "b)  In series with the armature"}, {"number": 190, "question": "In a shunt motor, the flux is:", "choices": ["a) Variable with speed", "b) Constant", "c) Zero at full-load", "d) Dependent on armature voltage"], "answer": "b) Constant"}, {"number": 191, "question": "Speed of a DC shunt motor can be increased by:", "choices": ["a) Increasing field current", "b)  Decreasing field current", "c)  Increasing load", "d)  Increasing armature resistance"], "answer": "b)  Decreasing field current"}, {"number": 192, "question": "For a DC shunt motor, how is the speed affected by load?", "choices": ["a) Increases with load", "b) Decreases significantly with load", "c) Remains nearly constant", "d) Becomes zero"], "answer": "c) Remains nearly constant"}, {"number": 193, "question": "The speed-torque characteristic of a DC series motor is:", "choices": ["a)  Almost constant", "b)  Linear", "c) Hyperbolic", "d)  Parabolic"], "answer": "c) Hyperbolic"}, {"number": 194, "question": "Mechanical losses include:", "choices": ["a) Windage and friction losses", "b)  Copper losses", "c)  Hysteresis losses", "d)  Eddy current losses"], "answer": "a) Windage and friction losses"}, {"number": 195, "question": "If the brushes of a DC machine are not placed correctly, it leads to:", "choices": ["a)  Decreased flux", "b)  Loss of torque", "c) Sparking and heating", "d)  Low armature resistance"], "answer": "c) Sparking and heating"}, {"number": 196, "question": "The usual material used for DC motor brushes is:", "choices": ["a)  Aluminium", "b)  Copper", "c)  Carbon or graphite", "d)  Iron"], "answer": "c)  Carbon or graphite"}, {"number": 197, "question": "Which part of a DC machine needs frequent maintenance?", "choices": ["a) Yoke", "b)  Shaft", "c)  Brushes and commutator", "d)  Armature core"], "answer": "c)  Brushes and commutator"}];
+        const allQuestions = rawQuizData.filter(q => q.answer !== null && q.choices && q.choices.length > 0);
+        
+        document.getElementById('total-q-count').textContent = allQuestions.length;
+
+        // Setup Logic
+        let quizMode = 'all';
+
+        function selectMode(mode) {
+            quizMode = mode;
+            document.querySelectorAll('.setup-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(`card-${mode}`).classList.add('active');
+            
+            document.getElementById('inputs-range').style.display = mode === 'range' ? 'flex' : 'none';
+            document.getElementById('inputs-random').style.display = mode === 'random' ? 'flex' : 'none';
+        }
+
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+        let mistakes = []; // Array to store incorrect answers
+
+        function startQuiz() {
+            if (quizMode === 'all') {
+                quizData = [...allQuestions];
+            } else if (quizMode === 'range') {
+                const start = parseInt(document.getElementById('range-start').value);
+                const end = parseInt(document.getElementById('range-end').value);
+                if (!start || !end || start > end) {
+                    alert("Please enter a valid range!");
+                    return;
+                }
+                // Filter by the 'number' property (or fallback to index if missing)
+                quizData = allQuestions.filter((q, idx) => {
+                    const num = q.number || (idx + 1);
+                    return num >= start && num <= end;
+                });
+                if (quizData.length === 0) {
+                    alert("No questions found in this range!");
+                    return;
+                }
+            } else if (quizMode === 'random') {
+                const count = parseInt(document.getElementById('random-count').value);
+                if (!count || count <= 0) {
+                    alert("Please enter a valid count!");
+                    return;
+                }
+                // Shuffle and pick
+                const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+                quizData = shuffled.slice(0, Math.min(count, allQuestions.length));
+            }
+
+            document.getElementById('setup-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Quiz Logic
+        const progressBar = document.getElementById('progress-bar');
+        const qNumberEl = document.getElementById('question-number');
+        const qTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const explanationEl = document.getElementById('explanation');
+
+        function updateProgress() {
+            const progress = (currentQuestionIndex / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function triggerAnimation(element) {
+            element.classList.remove('animate-slide');
+            void element.offsetWidth; 
+            element.classList.add('animate-slide');
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            nextBtn.disabled = true;
+            explanationEl.style.display = 'none';
+            explanationEl.className = 'explanation';
+
+            updateProgress();
+
+            const currentQ = quizData[currentQuestionIndex];
+            
+            triggerAnimation(qTextEl);
+            triggerAnimation(optionsContainer);
+
+            let displayNum = currentQ.number ? currentQ.number : (allQuestions.findIndex(q => q.question === currentQ.question) + 1);
+            qNumberEl.innerHTML = `<span style="color: var(--primary)">#${displayNum}</span> of ${quizData.length} (Total)`;
+            qTextEl.textContent = currentQ.question;
+            
+            optionsContainer.innerHTML = '';
+
+            currentQ.choices.forEach((choice, index) => {
+                const button = document.createElement('div');
+                button.className = 'option';
+                
+                const icon = document.createElement('div');
+                icon.className = 'option-icon';
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                icon.textContent = letters[index] || (index + 1);
+                
+                const textSpan = document.createElement('span');
+                let cleanText = choice.replace(/^[a-f]\)\s*/i, '');
+                textSpan.textContent = cleanText;
+
+                button.appendChild(icon);
+                button.appendChild(textSpan);
+                
+                button.onclick = () => selectOption(button, choice, currentQ.answer, displayNum);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedBtn, selectedChoice, correctAnswer, qNumber) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const allOptions = optionsContainer.children;
+            let isCorrect = (selectedChoice.trim() === correctAnswer.trim());
+            let cleanSelected = selectedChoice.replace(/^[a-f]\)\s*/i, '');
+            let cleanCorrect = correctAnswer.replace(/^[a-f]\)\s*/i, '');
+
+            for (let i = 0; i < allOptions.length; i++) {
+                const opt = allOptions[i];
+                opt.classList.add('disabled');
+                
+                const choiceText = quizData[currentQuestionIndex].choices[i];
+                
+                if (choiceText.trim() === correctAnswer.trim()) {
+                    opt.classList.add('correct');
+                    opt.querySelector('.option-icon').textContent = '✓';
+                } else if (opt === selectedBtn && !isCorrect) {
+                    opt.classList.add('incorrect');
+                    opt.querySelector('.option-icon').textContent = '✗';
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = score;
+                explanationEl.innerHTML = "<strong>Awesome!</strong> That is correct.";
+                explanationEl.style.display = 'flex';
+                triggerAnimation(explanationEl);
+            } else {
+                // Record mistake
+                mistakes.push({
+                    number: qNumber,
+                    question: quizData[currentQuestionIndex].question,
+                    yourAnswer: cleanSelected,
+                    correctAnswer: cleanCorrect
+                });
+
+                explanationEl.innerHTML = `<strong>Incorrect.</strong> The correct answer is: <em>${cleanCorrect}</em>`;
+                explanationEl.classList.add('incorrect');
+                explanationEl.style.display = 'flex';
+                triggerAnimation(explanationEl);
+            }
+
+            nextBtn.disabled = false;
+            nextBtn.focus();
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                updateProgress();
+                showSummary();
+            }
+        };
+
+        function showSummary() {
+            document.getElementById('quiz-section').classList.add('hidden');
+            const summarySection = document.getElementById('summary-section');
+            summarySection.classList.remove('hidden');
+            progressBar.style.width = '100%';
+            
+            const finalScoreDisplay = document.getElementById('final-score-display');
+            finalScoreDisplay.textContent = `${score} / ${quizData.length}`;
+            
+            const percentage = (score / quizData.length) * 100;
+            const summaryIcon = document.getElementById('summary-icon');
+            const summaryTitle = document.getElementById('summary-title');
+            const feedbackMessage = document.getElementById('feedback-message');
+
+            if (percentage >= 85) {
+                summaryIcon.textContent = "🏅";
+                summaryTitle.textContent = "Outstanding!";
+                feedbackMessage.innerHTML = `You scored <strong>${percentage.toFixed(1)}%</strong>. You have mastered this material!`;
+            } else if (percentage >= 60) {
+                summaryIcon.textContent = "👍";
+                summaryTitle.textContent = "Good Effort!";
+                feedbackMessage.innerHTML = `You scored <strong>${percentage.toFixed(1)}%</strong>. A little more review and you'll be perfect.`;
+            } else {
+                summaryIcon.textContent = "📚";
+                summaryTitle.textContent = "Keep Studying";
+                feedbackMessage.innerHTML = `You scored <strong>${percentage.toFixed(1)}%</strong>. Review the materials and try again.`;
+            }
+
+            // Populate Mistakes
+            if (mistakes.length > 0) {
+                const reviewSection = document.getElementById('review-section');
+                const reviewContainer = document.getElementById('review-container');
+                reviewSection.classList.remove('hidden');
+
+                mistakes.forEach(m => {
+                    const item = document.createElement('div');
+                    item.className = 'review-item';
+                    item.innerHTML = `
+                        <div class="review-q"><span style="color: var(--primary)">#${m.number}</span> ${m.question}</div>
+                        <div class="review-ans wrong">✘ Your Answer: ${m.yourAnswer}</div>
+                        <div class="review-ans right">✔ Correct Answer: ${m.correctAnswer}</div>
+                    `;
+                    reviewContainer.appendChild(item);
+                });
+            }
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('quiz-section').classList.contains('hidden')) return;
+            
+            if (hasAnswered && e.key === 'Enter') {
+                nextBtn.click();
+            } else if (!hasAnswered) {
+                const key = parseInt(e.key);
+                if (key >= 1 && key <= 6) {
+                    const allOptions = optionsContainer.children;
+                    if (allOptions[key - 1]) {
+                        allOptions[key - 1].click();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
